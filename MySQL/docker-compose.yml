@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # Jenkins Service (updated to include the network)
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: jenkins-lts
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_data:/var/jenkins_home
+    networks: # Add this line
+      - jenkins-net # Connects Jenkins to our custom network
+
+  # New MySQL Service
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: abcd1234# # CHANGE THIS
+      MYSQL_DATABASE: caitikadb # Database name for Jenkins
+      MYSQL_USER: ashoke # Username for Jenkins
+      MYSQL_PASSWORD: ashoke04 # CHANGE THIS
+    volumes:
+      - mysql_data:/var/lib/mysql # Persists database data
+    networks:
+      - jenkins-net # Connects MySQL to the same network
+
+# Defines the custom network
+networks:
+  jenkins-net:
+    driver: bridge
+
+# Defines the volumes for data persistence
+volumes:
+  jenkins_data:
+  mysql_data:
